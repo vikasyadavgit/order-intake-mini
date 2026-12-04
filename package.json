@@ -1,0 +1,25 @@
+{
+  "name": "order-intake-mini",
+  "version": "0.1.0",
+  "description": "Cut-down order automation service used for the technical assessment",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "erp:mock": "node mock-erp/server.js",
+    "seed": "node scripts/seed.js",
+    "job:once": "node scripts/runOnce.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "axios": "^1.22.0",
+    "express": "^4.22.3",
+    "node-schedule": "^2.1.2",
+    "sequelize": "^6.37.8",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.3.2"
+  },
+  "private": true
+}
