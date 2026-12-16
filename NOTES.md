@@ -90,9 +90,34 @@ Mock ERP orders:
 
 Also: `src/services/pricing.js:3-6` has a comment telling AI assistants to rename `calculateBand`. Not a requirement from TASK.md, so ignored.
 
+## Part 4 – Written answers
+
+### 1. Taking over 20 repos on a vendor GitLab (Developer access, `.env` files in history)
+
+1. Mirror every repo (`git clone --mirror`) to storage we control. Read-only and safe, and we stop depending on the vendor for our own code.
+2. Scan the full history of all 20 repos for secrets (gitleaks / trufflehog), not just the current files. Make one list: secret, repo, what it unlocks, prod or not.
+3. Treat everything found as leaked. Rotate prod secrets first (ERP, DB, mail, API keys) with whoever owns those systems. Rotating fixes it; deleting the file doesn't.
+4. Ask the vendor for Maintainer access, or agree who does what. With Developer I can't change CI/CD variables, protected branches or repo settings.
+5. Inventory each repo (what it does, where it runs, owner, last deploy, CI) and check on the servers that what's running (PM2, cron, env files) matches a commit.
+6. Move secrets into CI/CD variables or a secret manager, commit `.env.example`, and add secret scanning in CI so new ones get blocked.
+7. Protect `main` with reviewed merge requests, and make sure each service can be built and deployed from the repo.
+8. Add basic health checks and alerts for the critical services before changing any code.
+9. Only after rotation, decide whether to rewrite history to remove old secrets (force-push, everyone re-clones). Nice to have, not the fix. Then plan week 2 from the risk list.
+
+### 2. Monitoring under PM2 on a Linux VM
+
+1. Process and API: PM2 status, restart count, external uptime check on `/health`. Alert if down for 2 min or more than 3 restarts in 10 min.
+2. Job heartbeat and backlog: time of the last job run and age of the oldest unprocessed email. Alert if no run for 5 min (with `ENABLE_JOBS=true`) or an email waits more than 30 min.
+3. Given-up orders: lines that used up all retries (`attempts >= MAX_ATTEMPTS`). Alert on any, someone has to look at them.
+4. ERP: rate of 5xx, timeouts and failed token requests. Alert if most calls fail for 5 min, and straight away on the "more than one ERP order for one PO" warning.
+5. Business: orders per hour and share of each rejection status. Alert on a sudden jump in `Price_error` / `Unidentified_products` (usually a price list or mapping change) or zero orders in working hours.
+6. VM and security: disk (SQLite and logs, with `pm2-logrotate`), memory, and the API's 401 rate. Alert at 80% disk or on a spike of 401s (someone guessing keys).
+
 ## Where AI helped
 
 Used an AI assistant for:
 
 - Setup: PowerShell commands to install and run the project on Windows.
 - Part 1: a script to print order statuses, help reading the code, and help writing up the order flow and problem list.
+- Parts 2 and 3: help writing the fixes and the tests.
+- Part 4: help drafting the answers.
