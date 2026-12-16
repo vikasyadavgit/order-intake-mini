@@ -1,4 +1,5 @@
 // Resets the local database with sample data.
+require('../src/loadEnv');
 const { sequelize, OrderLine, Customer, Product, ProductMap } = require('../src/models');
 
 (async () => {

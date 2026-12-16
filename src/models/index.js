@@ -14,6 +14,12 @@ const OrderLine = sequelize.define('OrderLine', {
   unit_price: DataTypes.DECIMAL(10, 2),
   status: { type: DataTypes.STRING, allowNull: true }, // null = not processed yet
   erp_order_id: DataTypes.STRING,
+  // Retry tracking for unexpected errors (ERP down etc.), so one failing order can't block the rest.
+  attempts: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  next_attempt_at: { type: DataTypes.DATE, allowNull: true },
+  last_error: { type: DataTypes.TEXT, allowNull: true },
+  // Set just before the ERP create call and never cleared: "this email may already be in the ERP".
+  erp_sent_at: { type: DataTypes.DATE, allowNull: true },
 }, { tableName: 'order_lines', underscored: true });
 
 const Customer = sequelize.define('Customer', {

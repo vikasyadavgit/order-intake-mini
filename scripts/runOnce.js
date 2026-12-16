@@ -1,4 +1,5 @@
 // Processes orders one at a time until none are left (or MAX_RUNS is reached). Useful while developing.
+require('../src/loadEnv');
 const { sequelize } = require('../src/models');
 const { processNextOrder } = require('../src/jobs/processOrder');
 
